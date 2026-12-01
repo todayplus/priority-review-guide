@@ -34,6 +34,8 @@
 | `manifest.json` | PWA 설치 정보 (아이콘·이름·시작 URL) |
 | `sw.js` | 서비스 워커 (오프라인 캐시) |
 | `icons/` | 앱 아이콘 (192 / 512 / 마스커블 / 파비콘) |
+| `chrome-extension/` | 크롬·웨일 확장 프로그램 소스 (아래 '브라우저 확장 프로그램' 참고) |
+| `tools/build-extension.py` | 확장 프로그램 zip 3종 만들기 |
 
 ## 주요 기능
 
@@ -44,6 +46,38 @@
 - 심사 착수 기한 계산기
 - PWA: 홈 화면 설치, 오프라인 사용, iOS 홈 화면 추가 안내
 - 이 앱 공유(Web Share API), 인쇄/PDF 저장
+
+## 브라우저 확장 프로그램 (크롬·웨일, 2026-12-01)
+
+배포된 사이트(`https://todayplus.github.io/priority-review-guide/`)를 브라우저 옆에 띄우는 확장 프로그램(Manifest V3).
+내용을 확장 안에 담지 않고 배포 사이트를 그대로 보여 주므로, 사이트를 고치면 확장에도 바로 반영된다.
+
+`python3 tools/build-extension.py` → `dist/`에 zip 3개가 생긴다.
+
+| 패키지 | 여는 곳 | 비고 |
+|---|---|---|
+| `priority-review-guide-chrome-extension` | 크롬·엣지 툴바 아이콘 → 사이드 패널 | `side_panel` + `sidePanel` 권한 |
+| `priority-review-guide-whale-extension` (권장) | 웨일 주소창 옆 확장앱 목록 아이콘 → 팝업(780×580) | |
+| `priority-review-guide-whale-sidebar-extension` | 웨일 사이드바 아이콘 → 사이드바 | 툴바 아이콘·단축키 없음 |
+
+웨일은 `sidebar_action`과 툴바 버튼(`action`)을 한 확장에 함께 쓸 수 없어(“Only one of 'browser_action', 'page_action', and 'app' can be specified”)
+웨일용을 툴바형·사이드바형으로 나눴다. 웨일 패키지 두 개를 함께 설치하면 오른쪽 클릭 메뉴·주소창 키워드가 겹치므로 하나만 설치한다.
+
+- 열기: 툴바 아이콘 또는 **Alt+Shift+P**
+- 웹페이지에서 글자를 선택하고 마우스 오른쪽 → **우선심사 길라잡이에서 "…" 검색** → 패널(팝업)을 열고 문서 검색
+- 주소창에 **`prg` + 스페이스 + 검색어**(예: `prg 대비표`) → 사이트를 탭으로 열고 검색
+- 검색어는 `chrome-extension/bridge.js`(이 사이트 주소에서만 실행되는 콘텐츠 스크립트)가 `?q=` 또는 패널 메시지로 받아
+  사이트의 검색 버튼(`#searchBtn`)으로 검색 창을 열고 `#searchInput`에 넣는다 — 사이트 코드는 건드리지 않는다.
+  사이트의 검색 창 구조(`#searchBtn`·`#searchWrap`·`#searchInput`)를 바꾸면 `bridge.js`도 함께 고친다.
+- 권한: `sidePanel`(크롬용만), `contextMenus`, `storage`(검색어를 패널로 넘기는 임시 저장), 이 사이트 주소에서의 콘텐츠 스크립트
+
+**설치(개인 PC)** — zip을 풀고, 크롬은 `chrome://extensions`, 웨일은 `whale://extensions`에서 **개발자 모드**를 켠 뒤
+**압축해제된 확장 프로그램을 로드합니다**(웨일: 압축해제된 확장 앱 설치) → 푼 폴더 선택. 푼 폴더는 지우지 않는다.
+
+**고칠 때** — `chrome-extension/`을 고친 뒤 `manifest.json`의 `version`을 올리고 zip을 다시 만든다.
+사이트 주소가 바뀌면 `background.js`·`panel.js`의 `SITE`와 `manifest.json`의 `content_scripts.matches`를 함께 바꾼다.
+
+참고: `sw.js`는 같은 도메인(todayplus.github.io)의 다른 웹앱 캐시를 지우지 않도록 `prg-guide-` 접두어 캐시만 정리한다.
 
 ## 안내
 
