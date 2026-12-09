@@ -53,6 +53,7 @@
 내용을 확장 안에 담지 않고 배포 사이트를 그대로 보여 주므로, 사이트를 고치면 확장에도 바로 반영된다.
 
 `python3 tools/build-extension.py` → `dist/`에 zip 3개가 생긴다.
+홈페이지(https://todayplus.github.io/)에서 내려받는 zip은 `python3 tools/build-extension.py downloads`로 만들어 `downloads/`에 커밋한다(`dist/`는 git에서 제외됨).
 
 | 패키지 | 여는 곳 | 비고 |
 |---|---|---|
