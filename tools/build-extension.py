@@ -16,6 +16,7 @@ background.js 등 나머지 파일은 공용 — background.js가 브라우저�
 import json
 import pathlib
 import sys
+import shutil
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -74,6 +75,8 @@ def build(name, manifest, skip=()):
                 z.writestr(rel, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
             else:
                 z.write(f, rel)
+    # 홈페이지(todayplus.github.io)는 버전 번호가 없는 고정 이름 zip을 내려받게 한다 — 버전을 올려도 링크가 끊기지 않음
+    shutil.copyfile(path, OUT / f'{name}.zip')
     print('만듦:', path)
 
 
